@@ -1,0 +1,18 @@
+{
+    "target_games": 10000,
+
+    "use_explore_api": true,
+    "use_search_api": true,
+    "collect_maturity": true,
+
+    "details_batch_size": 50,
+    "maturity_batch_size": 50,
+
+    "sort_max_rows": 100,
+
+    "max_search_pages_per_term": 10,
+
+    "request_timeout_seconds": 30,
+    "request_retries": 4,
+    "request_delay_seconds": 0.5
+}

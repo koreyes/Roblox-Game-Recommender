@@ -1,0 +1,513 @@
+# General Roblox game categories
+obby
+simulator
+tycoon
+roleplay
+horror
+anime
+fighting
+survival
+adventure
+clicker
+rpg
+racing
+story
+pvp
+pve
+shooter
+fps
+strategy
+tower defense
+td
+murder mystery
+murder
+escape
+prison
+police
+zombie
+zombies
+survival
+open world
+sandbox
+building
+city
+town
+life
+school
+high school
+college
+family
+social
+hangout
+fashion
+beauty
+pets
+pet
+farming
+farm
+fishing
+cooking
+restaurant
+food
+hotel
+airport
+airplane
+train
+car
+cars
+driving
+drift
+motorcycle
+bike
+boat
+ship
+pirate
+space
+planet
+alien
+military
+war
+battle
+combat
+sword
+magic
+wizard
+fantasy
+medieval
+knight
+dungeon
+boss
+monster
+dragon
+pokemon
+anime fighting
+anime adventure
+anime rpg
+one piece
+naruto
+dragon ball
+demon slayer
+jujutsu
+my hero
+bleach
+tokyo ghoul
+hunter
+isekai
+manga
+superhero
+superpower
+powers
+ability
+element
+fire
+water
+ice
+wind
+earth
+ninja
+samurai
+assassin
+boxing
+wrestling
+football
+soccer
+basketball
+baseball
+tennis
+volleyball
+golf
+hockey
+sports
+olympics
+parkour
+race
+racing
+speed
+drift
+car racing
+motor racing
+boat racing
+plane
+flight
+pilot
+sim
+simulator
+incremental
+idle
+clicker
+collect
+collection
+petsim
+pet simulator
+mining
+mine
+fishing simulator
+farming simulator
+factory
+business
+economy
+money
+trading
+market
+shop
+store
+shopping
+fashion show
+fashion
+music
+dance
+rhythm
+concert
+party
+obstacle
+obstacles
+parkour
+platformer
+platform
+puzzle
+quiz
+trivia
+word
+math
+education
+history
+science
+space
+underwater
+ocean
+island
+beach
+vacation
+summer
+winter
+christmas
+halloween
+event
+update
+challenge
+quest
+quests
+adventure
+exploration
+explore
+treasure
+pirate
+western
+cowboy
+wild west
+city roleplay
+brookhaven
+blox
+doors
+rainbow friends
+tower
+tower defense
+bedwars
+arsenal
+adopt
+meep
+royale
+murder mystery 2
+mm2
+natural disaster
+work at a pizza place
+jailbreak
+meepcity
+piggy
+evade
+blade ball
+grow garden
+garden
+brainrot
+steal
+steal a brainrot
+99 nights
+camp
+survive
+100 days
+one night
+horror survival
+scary
+scary game
+escape room
+escape the
+backrooms
+liminal
+scp
+facility
+laboratory
+experiment
+hospital
+doctor
+medical
+nurse
+crime
+detective
+mystery
+police chase
+prison escape
+heist
+robbery
+bank
+criminal
+mafia
+gang
+cartel
+undercover
+spy
+secret
+agent
+superhero
+hero
+villain
+city builder
+build
+building simulator
+house
+mansion
+home
+interior
+design
+decorate
+decorating
+avatar
+outfit
+character
+customize
+customization
+roleplay
+rp
+real life
+life simulator
+dating
+friends
+relationship
+family simulator
+baby
+parent
+school roleplay
+high school roleplay
+work
+job
+career
+office
+restaurant simulator
+cafe
+cafe simulator
+bakery
+pizza
+cooking simulator
+chef
+chef simulator
+airport simulator
+pilot simulator
+train simulator
+bus simulator
+truck simulator
+construction
+construction simulator
+mechanic
+car mechanic
+car dealership
+dealership
+business simulator
+money simulator
+rich
+millionaire
+billionaire
+casino
+luck
+gacha
+random
+rng
+rng game
+luck game
+reincarnation
+grind
+grinding
+leveling
+level up
+rank
+ranked
+competitive
+competitive pvp
+arena
+battle arena
+team
+team battle
+battle royale
+last man standing
+capture
+capture the flag
+gun
+guns
+weapon
+weapons
+sniper
+zombie shooter
+fps
+third person
+first person
+war game
+military simulator
+army
+navy
+air force
+tank
+tanks
+mech
+robot
+robots
+cyberpunk
+futuristic
+future
+sci fi
+science fiction
+space simulator
+galaxy
+planet simulator
+astronaut
+rocket
+moon
+mars
+alien invasion
+dinosaur
+dinosaurs
+prehistoric
+jurassic
+animal
+animals
+wildlife
+zoo
+zoo tycoon
+aquarium
+ocean
+underwater
+shark
+whale
+dolphin
+cat
+dog
+horse
+dragon
+unicorn
+fantasy
+fairy
+mermaid
+vampire
+werewolf
+zombie
+monster
+ghost
+demon
+angel
+magic
+wizard
+witch
+supernatural
+mythology
+greek
+egypt
+ancient
+medieval
+samurai
+ninja
+martial arts
+kung fu
+karate
+boxing
+mma
+wrestling
+fighting game
+sword fighting
+sword
+gun game
+shooting
+shooting game
+aim
+aim trainer
+reaction
+hacking
+computer
+technology
+coding
+programming
+minecraft
+sandbox
+survival crafting
+crafting
+craft
+building
+creative
+creative mode
+base building
+base
+clan
+guild
+mmorpg
+mmo
+rpg
+role playing
+dungeon crawler
+roguelike
+roguelite
+souls
+boss fight
+boss rush
+raid
+raids
+dungeon
+dungeons
+questing
+story game
+story mode
+visual novel
+choice
+choices
+interactive
+interactive story
+horror story
+horror roleplay
+psychological horror
+monster horror
+asymmetric horror
+escape horror
+co-op
+coop
+cooperative
+multiplayer
+solo
+singleplayer
+two player
+two players
+friends
+party game
+minigame
+minigames
+arcade
+classic
+retro
+old
+new
+popular
+trending
+fun
+challenge game
+daily challenge
+weekly challenge
+season
+seasonal
+event game
+limited
+limited time
+update
+new update
+rework
+reworked
+remastered
+remake
+beta
+alpha
+testing
+test
+experimental
