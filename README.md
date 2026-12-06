@@ -1,3 +1,7 @@
+non-PDF version of presentation:
+
+https://docs.google.com/presentation/d/1b-Oxcomu7ddVXaB2f2HMrqqxhKd2i5Z9ZQBwz4PzYcc/edit?usp=sharing
+
 requires:
 
 ```
