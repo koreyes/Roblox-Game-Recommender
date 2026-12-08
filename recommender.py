@@ -1,8 +1,10 @@
 """Content-based Roblox game recommender.
 
-Recommendations are item-based k-nearest neighbours over the weighted feature
-matrix: a candidate is scored by its similarity to the k closest games the user
-liked, then re-ranked with MMR and novelty slots.
+Two retrieval strategies share one ranking pipeline.  The default is item-based
+k-nearest neighbours over the weighted feature matrix: a candidate is scored by
+its similarity to the k closest games the user liked.  ``method="kmeans"``
+instead scores candidates against the centroids of the KMeans clusters that
+contain the liked games.  Both are re-ranked with MMR and novelty slots.
 
 Two different game files are used on purpose:
 
@@ -19,6 +21,7 @@ import os
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.cluster import KMeans
 from sklearn.neighbors import NearestNeighbors
 
 import features as F
@@ -28,8 +31,13 @@ DISPLAY_COLUMNS = ["universe_id", "name", "genre", "active_players", "rating"]
 # Item-based k-NN: a candidate is scored against its k closest *liked* games,
 # and only catalogue neighbours of the likes are considered at all.  k=1 is the
 # classic nearest-neighbour vote; larger k blends several tastes together.
+# The KMeans strategy reuses k_neighbors as the number of liked clusters blended
+# into each score.
 K_NEIGHBORS = 1
 CANDIDATE_POOL = 300
+N_CLUSTERS = 50
+KMEANS_RANDOM_STATE = 0
+KMEANS_N_INIT = 10
 
 def _zscore(values):
     """Standardise a Series/array using population standard deviation."""
@@ -112,6 +120,9 @@ class GameRecommender:
         feedback_path="feedback.json",
         k_neighbors=K_NEIGHBORS,
         candidate_pool=CANDIDATE_POOL,
+        n_clusters=N_CLUSTERS,
+        kmeans_random_state=KMEANS_RANDOM_STATE,
+        kmeans_n_init=KMEANS_N_INIT,
     ):
         self.catalog = pd.read_csv(catalog_path).reset_index(drop=True)
         self.index = pd.read_csv(index_path).reset_index(drop=True)
@@ -141,6 +152,14 @@ class GameRecommender:
         # The k-NN index: exact cosine neighbours over the catalogue features.
         self.k_neighbors = max(1, int(k_neighbors))
         self.candidate_pool = max(1, int(candidate_pool))
+
+        # KMeans is fitted lazily because constructing a recommender should not
+        # pay for it when only the default k-NN strategy is used.
+        self.n_clusters = max(1, min(int(n_clusters), len(self.features)))
+        self.kmeans_random_state = int(kmeans_random_state)
+        self.kmeans_n_init = max(1, int(kmeans_n_init))
+        self._kmeans = None
+
         self._nn = NearestNeighbors(
             n_neighbors=min(self.candidate_pool, len(self.features)),
             metric="cosine",
@@ -293,6 +312,47 @@ class GameRecommender:
             self._norms[:, None] * norms[None, :] + 1e-9
         )
 
+    def _fit_kmeans(self):
+        """Fit the KMeans retrieval model once, on unit-length feature rows."""
+        if self._kmeans is None:
+            self._kmeans = KMeans(
+                n_clusters=self.n_clusters,
+                n_init=self.kmeans_n_init,
+                random_state=self.kmeans_random_state,
+            ).fit(_unit_rows(self.features))
+        return self._kmeans
+
+    def _score_knn(self, liked_matrix, k_neighbors=None):
+        """Return k-NN candidate positions and their relevance scores."""
+        neighbours = self._nn.kneighbors(
+            _unit_rows(liked_matrix),
+            n_neighbors=min(self.candidate_pool, len(self.features)),
+            return_distance=False,
+        )
+        candidates = np.unique(neighbours)
+
+        k = max(1, min(int(k_neighbors or self.k_neighbors), liked_matrix.shape[0]))
+        similarities = self._cos_many(liked_matrix)
+        relevance = np.partition(similarities, -k, axis=1)[:, -k:].mean(axis=1)
+        return relevance, candidates
+
+    def _score_kmeans(self, liked_matrix, k_neighbors=None):
+        """Score candidates against the centroids of the liked games' clusters."""
+        model = self._fit_kmeans()
+
+        # Out-of-catalogue likes have no cluster label, so assign every liked
+        # vector to its nearest centroid explicitly.
+        liked_clusters = np.unique(model.predict(_unit_rows(liked_matrix)))
+        centroids = model.cluster_centers_[liked_clusters]
+
+        similarities = self._cos_many(centroids)
+        k = max(1, min(int(k_neighbors or self.k_neighbors), len(liked_clusters)))
+        relevance = np.partition(similarities, -k, axis=1)[:, -k:].mean(axis=1)
+
+        pool = min(self.candidate_pool, len(self.features))
+        candidates = np.argsort(-relevance)[:pool]
+        return relevance, candidates
+
     def _gather(self, items):
         """Resolve a mixed list of names/ids into positions and vectors."""
         found, missing = [], []
@@ -321,16 +381,20 @@ class GameRecommender:
         seed=None,
         shuffle_jitter=0.15,
         k_neighbors=None,
+        method="knn",
     ):
-        """Recommend games for a user with item-based k-nearest neighbours.
+        """Recommend games for a user.
 
         ``liked_games``: names and/or universe ids.  When empty and
         ``use_saved`` is true, previously saved likes are used; when there are
         none of those either, a diverse set of popular games is returned.
 
-        Scoring is k-NN, not a centroid: a candidate's relevance is its mean
-        cosine to the ``k_neighbors`` most similar games the user liked.  Only
-        catalogue neighbours of the liked games are scored at all.
+        ``method``: ``"knn"`` (default) scores candidates by their mean cosine
+        to the ``k_neighbors`` closest liked games and only scores catalogue
+        neighbours of those likes.  ``"kmeans"`` scores every game against the
+        centroids of the KMeans clusters containing the likes; there,
+        ``k_neighbors`` is the number of liked clusters blended into a score.
+        Both methods share the same MMR/novelty re-ranking.
 
         ``seed``: when given, slightly perturbs the ranking so repeated
         refreshes surface different (but still relevant) games.
@@ -358,30 +422,22 @@ class GameRecommender:
         liked_matrix = np.vstack([e["vector"] for e in liked])
         liked_embeddings = np.vstack([e["embedding"] for e in liked])
 
-        # 1. Candidate generation: the catalogue neighbourhood of every liked
-        #    game, unioned.  Anything outside those neighbourhoods is not scored.
-        neighbours = self._nn.kneighbors(
-            _unit_rows(liked_matrix),
-            n_neighbors=min(self.candidate_pool, len(self.features)),
-            return_distance=False,
-        )
-        candidates = np.unique(neighbours)
-
-        # 2. k-NN score: mean similarity to the k closest *liked* games.  This
-        #    is computed for the whole catalogue so novelty picks and the card
-        #    similarity still have a meaningful number outside the candidate
-        #    pool; MMR below is what restricts selection to the candidates.
-        k = max(1, min(int(k_neighbors or self.k_neighbors), liked_matrix.shape[0]))
-        similarities = self._cos_many(liked_matrix)
-        cos = np.partition(similarities, -k, axis=1)[:, -k:].mean(axis=1)
+        # 1-2. Retrieval and scoring.  This is the only stage that differs
+        #      between methods; the re-ranking below is shared.
+        if method == "knn":
+            relevance, candidates = self._score_knn(liked_matrix, k_neighbors)
+        elif method == "kmeans":
+            relevance, candidates = self._score_kmeans(liked_matrix, k_neighbors)
+        else:
+            raise ValueError(f"Unknown recommendation method: {method!r}")
 
         scores = np.full(len(self.features), -np.inf, dtype=np.float64)
-        scores[candidates] = cos[candidates]
+        scores[candidates] = relevance[candidates]
 
         # Relevance floor: a popular game still has to be about the same thing.
-        top_score = float(np.max(cos))
+        top_score = float(np.max(relevance))
         floor = max(min_similarity, min_share * top_score)
-        scores[cos < floor] = -np.inf
+        scores[relevance < floor] = -np.inf
 
         # Hide the games the user already likes, and anything they disliked.
         blocked = set(liked_pos)
@@ -400,7 +456,7 @@ class GameRecommender:
         scores = scores + popularity_bias * self._popularity_z
 
         if not np.isfinite(scores).any():  # nothing cleared the floor
-            scores = cos.copy()
+            scores = relevance.copy()
             scores[list(blocked)] = -np.inf
 
         if seed is not None:
@@ -418,7 +474,7 @@ class GameRecommender:
         chosen = [int(i) for i in self._spread_novelty(normal, novelty, n)]
 
         recs = self.catalog.iloc[chosen][DISPLAY_COLUMNS].reset_index(drop=True)
-        recs["similarity"] = cos[chosen]
+        recs["similarity"] = relevance[chosen]
         recs["reason"] = self._reasons(chosen, liked, liked_embeddings, set(novelty))
         return recs, not_found
 
